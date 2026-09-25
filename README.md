@@ -10,7 +10,7 @@ später mit vollständiger Spiellogik.
 
 | Teil | Stand |
 |---|---|
-| Spielfeld-Grafik (HTML/CSS) | in Arbeit — siehe `TODO` in `styles/screen.css` und `index.html` |
+| Spielfeld-Grafik (HTML/CSS) | steht — 7 × 6 Felder als CSS-Grid, Grösse am Viewport |
 | Spielfeld dynamisch erzeugen | später im Semester |
 | Spiellogik | zweite Semesterhälfte |
 | Dokumentation | offen |

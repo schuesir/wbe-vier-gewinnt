@@ -1,34 +1,30 @@
 /* Board layout for the Connect Four mini project.
-   Starting point from the WBE practical 1 example, CSS extracted into its own file. */
-
-div {
-  box-sizing: border-box;
-}
+   Seven columns, six rows. The board scales with the viewport, the cells
+   derive their size from the board - no fixed pixel values anywhere. */
 
 .board {
-  width: 84vw;          /* 7 fields * 12vw */
+  width: 84vw;
   margin: auto;
   outline: 1px solid black;
-  /* TODO Praktikum 1: make the fields flow into rows of seven.
-     Options: float + overflow, flexbox, or CSS grid. */
+
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
 }
 
 .board .field {
   border: 1px solid black;
-  width: 12vw;
-  height: 12vw;
-  display: none;        /* TODO Praktikum 1: remove, so all fields show */
-}
+  box-sizing: border-box;
+  aspect-ratio: 1;
 
-.board .field:first-child {
-  display: block;       /* TODO Praktikum 1: remove this rule entirely */
+  /* centers the piece inside the cell */
+  display: grid;
+  place-items: center;
 }
 
 .board .field .piece {
-  width: 10vw;
-  height: 10vw;
-  border-radius: 50%;   /* turns the square into a circle */
-  margin: 1vw;          /* 1 + 10 + 1 = 12vw, centered in the field */
+  width: 83%;
+  aspect-ratio: 1;
+  border-radius: 50%;
 }
 
 .board .field .blue {
