@@ -11,7 +11,7 @@ später mit vollständiger Spiellogik.
 | Teil | Stand |
 |---|---|
 | Spielfeld-Grafik (HTML/CSS) | steht — 7 × 6 Felder als CSS-Grid, Grösse am Viewport |
-| Spielfeld dynamisch erzeugen | später im Semester |
+| Spielfeld dynamisch erzeugen | steht — per DOM-Scripting aus einem Modell (Praktikum 8) |
 | Spiellogik | zweite Semesterhälfte |
 | Dokumentation | offen |
 
