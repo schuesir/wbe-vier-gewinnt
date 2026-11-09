@@ -2,13 +2,35 @@
    Seven columns, six rows. The board scales with the viewport, the cells
    derive their size from the board - no fixed pixel values anywhere. */
 
-.board {
-  width: 84vw;
+/* The board is 7:6, so its height is width * 6/7. The second limit keeps the
+   bottom row on screen in a landscape window - that is where the pieces land.
+   10rem leaves room for the heading and the controls. */
+.board,
+.controls {
+  width: min(84vw, (100vh - 10rem) * 7 / 6);
   margin: auto;
+}
+
+.board {
   outline: 1px solid black;
 
   display: grid;
   grid-template-columns: repeat(7, 1fr);
+  cursor: pointer;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status .r {
+  color: red;
+}
+
+.status .b {
+  color: blue;
 }
 
 .board .field {
