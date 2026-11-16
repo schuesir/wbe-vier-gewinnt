@@ -4,10 +4,10 @@
 
 /* The board is 7:6, so its height is width * 6/7. The second limit keeps the
    bottom row on screen in a landscape window - that is where the pieces land.
-   10rem leaves room for the heading and the controls. */
+   12rem leaves room for the heading, the controls and the message below. */
 .board,
 .controls {
-  width: min(84vw, (100vh - 10rem) * 7 / 6);
+  width: min(84vw, (100vh - 12rem) * 7 / 6);
   margin: auto;
 }
 
@@ -23,6 +23,22 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* finished game: clicks are ignored, so the board no longer looks clickable */
+.board.over {
+  cursor: default;
+}
+
+.message {
+  text-align: center;
+  min-height: 1.5em;
+  margin: 0.5rem 0 0;
 }
 
 .status .r {

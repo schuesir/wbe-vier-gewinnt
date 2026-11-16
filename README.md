@@ -13,24 +13,44 @@ später mit vollständiger Spiellogik.
 | Spielfeld-Grafik (HTML/CSS) | steht — 7 × 6 Felder als CSS-Grid, Grösse am Viewport |
 | Spielfeld dynamisch erzeugen | steht — per DOM-Scripting aus einem Modell (Praktikum 8) |
 | Spielen per Klick | steht — Stein fällt ins unterste freie Feld der Spalte, Farben wechseln, Anzeige wer am Zug ist, Button «Neues Spiel» (Praktikum 9) |
-| Spiel-Ende erkennen | offen |
+| Spielzustand auf dem Server | steht — Buttons «Laden» und «Speichern», `PUT`/`GET` auf einen Express-REST-Service (Praktikum 10) |
+| Spiel-Ende erkennen | steht — `connect4Winner` prüft Reihen, Spalten und beide Diagonalen; bei Sieg Hinweis, weitere Klicks blockiert; volles Brett = Unentschieden (Praktikum 10) |
 | Dokumentation | offen |
 
 ## Aufbau
 
 ```
-index.html          Spielfeld, Zug-Anzeige und Button
+index.html          Spielfeld, Zug-Anzeige und Buttons
 styles/screen.css   Layout des Spielfelds
-scripts/game.js     Modell, Darstellung und Klick-Behandlung
+scripts/winner.js   connect4Winner(el, board) - Gewinnprüfung
+scripts/game.js     Modell, Darstellung, Klick-Behandlung, Laden/Speichern
+server/index.js     Express: liefert das Spiel aus und speichert den Zustand
 ```
+
+## Starten
+
+```
+cd server
+npm install
+npm start
+```
+
+Dann <http://localhost:3000/> öffnen. Seite und REST-API kommen **vom selben Server**,
+damit die Same-Origin-Policy keine Cross-Origin-Anfrage blockiert. Der Zustand liegt unter
+`/api/data/c4state?api-key=c4game` und lebt nur im Arbeitsspeicher — nach einem Neustart
+des Servers ist er wieder leer.
+
+Ohne Server (Datei direkt geöffnet) ist das Spiel spielbar, nur Laden und Speichern melden
+einen Fehler.
+
+Der Gewinner wird **nicht gespeichert, sondern aus dem Brett abgeleitet** — ein geladenes
+Spiel wird so gleich beurteilt wie ein gespieltes.
 
 Ein Klick wird **nicht an jedem Feld** abgefangen, sondern einmal am Spielfeld (Event
 Delegation): die Felder werden bei jedem Zug neu erzeugt, das Spielfeld selbst bleibt.
 Jedes Feld trägt seine Spalte als `data-col`.
 
 Der Stand der einzelnen Praktika ist als Tag gesichert (`praktikum-08` …).
-
-Kein Build, keine Abhängigkeiten: `index.html` direkt im Browser öffnen.
 
 Der Ansatz ist bewusst **HTML + CSS**, wie im Praktikum empfohlen — zumindest bis die
 Logik läuft. Ein schöneres GUI mit SVG oder Canvas ist danach möglich.
