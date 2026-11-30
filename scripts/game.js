@@ -1,4 +1,5 @@
-// Connect Four - practical 10: game state on the server, end of game detected.
+// Connect Four - practical 11: board rendered with renderSJDON, game state
+// saved in the browser (localStorage) or on the server.
 
 const ROWS = 6
 const COLS = 7
@@ -8,8 +9,11 @@ const NAMES = { r: "Rot", b: "Blau" }
 // origin (same-origin policy) - works only when the page is served by it.
 const SERVICE = "api/data/c4state?api-key=c4game"
 
+// Key of the saved game in the browser storage.
+const STORAGE_KEY = "c4state"
+
 // Model: six rows of seven cells ("" empty, "r" red, "b" blue) and the
-// colour whose turn it is. Set by newGame() or loadState().
+// colour whose turn it is. Set by newGame() or one of the load functions.
 let state
 
 function emptyBoard() {
@@ -43,19 +47,22 @@ function elt(type, attrs, ...children) {
   return node
 }
 
-// View: renders the whole board from the model. Every field knows its column,
-// so a click only has to read it back.
+// SJDON for one field: the square, with a piece inside unless it is empty.
+// Every field knows its column, so a click only has to read it back.
+function fieldSJDON(cell, col) {
+  const field = ["div", { class: "field", "data-col": col }]
+  if (cell === "r") field.push(["div", { class: "piece red" }])
+  if (cell === "b") field.push(["div", { class: "piece blue" }])
+  return field
+}
+
+// View: renders the whole board from the model with renderSJDON.
 function showBoard() {
   const board = document.querySelector(".board")
   board.replaceChildren()
   board.classList.toggle("over", gameOver())
   for (const row of state.board) {
-    row.forEach((cell, col) => {
-      const field = elt("div", { class: "field", "data-col": col })
-      if (cell === "r") field.appendChild(elt("div", { class: "red piece" }))
-      if (cell === "b") field.appendChild(elt("div", { class: "blue piece" }))
-      board.appendChild(field)
-    })
+    row.forEach((cell, col) => renderSJDON(fieldSJDON(cell, col), board))
   }
 }
 
@@ -105,8 +112,43 @@ function newGame() {
   render()
 }
 
-// Saves the current state on the server (PUT replaces the stored game).
-function saveState() {
+// A saved game must have a 6 x 7 board and a valid colour to move.
+function isValidState(data) {
+  return data !== null && typeof data === "object" &&
+    Array.isArray(data.board) && data.board.length === ROWS &&
+    data.board.every(row => Array.isArray(row) && row.length === COLS) &&
+    (data.current === "r" || data.current === "b")
+}
+
+// Takes over a loaded state and redraws the board.
+function useLoadedState(data, text) {
+  if (!isValidState(data)) throw new Error("kein gültiger Spielstand")
+  state = data
+  render()
+  showMessage(text)
+}
+
+// Browser storage: works without a server, also on GitHub Pages.
+function saveLocal() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  showMessage("Spiel im Browser gespeichert.")
+}
+
+function loadLocal() {
+  const saved = localStorage.getItem(STORAGE_KEY)
+  if (saved === null) {
+    showMessage("Im Browser ist kein Spiel gespeichert.")
+    return
+  }
+  try {
+    useLoadedState(JSON.parse(saved), "Spiel aus dem Browser geladen.")
+  } catch (err) {
+    showMessage(`Laden fehlgeschlagen (${err.message}).`)
+  }
+}
+
+// Server: saves the current state (PUT replaces the stored game).
+function saveServer() {
   fetch(SERVICE, {
     method: "PUT",
     headers: { "Content-type": "application/json" },
@@ -114,25 +156,33 @@ function saveState() {
   })
     .then(response => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      showMessage("Spiel gespeichert.")
+      showMessage("Spiel auf dem Server gespeichert.")
     })
     .catch(err => showMessage(`Speichern fehlgeschlagen (${err.message}).`))
 }
 
-// Loads the stored state from the server and redraws the board.
-function loadState() {
+function loadServer() {
   fetch(SERVICE)
     .then(response => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       return response.json()
     })
-    .then(data => {
-      if (!Array.isArray(data.board)) throw new Error("kein Spielstand")
-      state = data
-      render()
-      showMessage("Spiel geladen.")
-    })
+    .then(data => useLoadedState(data, "Spiel vom Server geladen."))
     .catch(err => showMessage(`Laden fehlgeschlagen (${err.message}).`))
+}
+
+// The server buttons stay disabled unless the service answers - opened from
+// disk or on GitHub Pages there is none.
+function checkServer() {
+  fetch(SERVICE)
+    .then(response => response.ok)
+    .catch(() => false)
+    .then(available => {
+      for (const button of document.querySelectorAll(".server")) {
+        button.disabled = !available
+        button.title = available ? "" : "Kein Server erreichbar"
+      }
+    })
 }
 
 // Event delegation: one handler on the board instead of one per field. The
@@ -144,7 +194,10 @@ document.querySelector(".board").addEventListener("click", event => {
 })
 
 document.querySelector(".new-game").addEventListener("click", newGame)
-document.querySelector(".load").addEventListener("click", loadState)
-document.querySelector(".save").addEventListener("click", saveState)
+document.querySelector(".load").addEventListener("click", loadLocal)
+document.querySelector(".save").addEventListener("click", saveLocal)
+document.querySelector(".load-server").addEventListener("click", loadServer)
+document.querySelector(".save-server").addEventListener("click", saveServer)
 
 newGame()
+checkServer()
