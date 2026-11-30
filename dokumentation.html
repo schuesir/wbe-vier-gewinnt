@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vier gewinnt – Dokumentation</title>
+  <link rel="stylesheet" href="styles/doc.css">
+</head>
+<body>
+<main>
+
+  <header>
+    <p class="eyebrow">Miniprojekt · Web-Entwicklung (IT.WBE) · ZHAW · HS 2026</p>
+    <h1>Vier gewinnt – Dokumentation</h1>
+    <p class="meta">Sirius Schürmann (schuesir) · Stand 30.11.2026 · <a href="index.html">Zum Spiel</a></p>
+  </header>
+
+  <section>
+    <h2>Das Spiel</h2>
+    <p>
+      Zwei Personen spielen abwechselnd an einem Gerät, Rot beginnt. Ein Klick auf eine Spalte
+      lässt den Stein ins unterste freie Feld fallen. Wer zuerst vier Steine waagrecht, senkrecht
+      oder diagonal in eine Reihe bringt, gewinnt. Ist das Brett voll, endet das Spiel unentschieden.
+    </p>
+
+    <table>
+      <thead>
+        <tr><th>Button</th><th>Was er macht</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Neues Spiel</td><td>leeres Brett, Rot ist am Zug</td></tr>
+        <tr><td>Undo</td><td>nimmt den letzten Schritt zurück, beliebig oft bis zum Anfang</td></tr>
+        <tr><td>Laden / Speichern</td><td>Spielstand im Browser (LocalStorage), funktioniert ohne Server</td></tr>
+        <tr><td>Laden vom Server / Speichern auf Server</td><td>Spielstand über den REST-Service; deaktiviert, wenn kein Server antwortet (z.&nbsp;B. auf GitHub Pages)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Aufbau</h2>
+    <p>
+      Das Spiel trennt <strong>Model</strong> und <strong>View</strong>. Das Model ist ein
+      einziges Objekt <code>state</code> mit dem Brett (6 Reihen × 7 Felder, je
+      <code>""</code>, <code>"r"</code> oder <code>"b"</code>) und der Farbe, die am Zug ist.
+      Die View wird bei jeder Änderung aus dem Model abgeleitet: React rendert die Komponenten
+      neu und passt das DOM daran an.
+    </p>
+
+<pre><code>{ board: [["", "", …], …, ["r", "b", …]], current: "r" }</code></pre>
+
+    <table>
+      <thead>
+        <tr><th>Datei</th><th>Inhalt</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>index.html</code></td><td>Zug-Anzeige, Buttons und der Container, in den React das Brett zeichnet</td></tr>
+        <tr><td><code>scripts/game.js</code></td><td>Model, Komponenten, Klick-Behandlung, Undo, Laden und Speichern</td></tr>
+        <tr><td><code>scripts/winner.js</code></td><td><code>connect4Winner(el, board)</code> – prüft, ob eine Farbe vier in einer Reihe hat</td></tr>
+        <tr><td><code>scripts/immutable.js</code></td><td><code>setInList</code>, <code>setInObj</code> – ändern, ohne das Original zu verändern</td></tr>
+        <tr><td><code>styles/screen.css</code></td><td>Layout: Brett als CSS-Grid, Felder quadratisch, Grösse am Fenster</td></tr>
+        <tr><td><code>lib/</code></td><td>React-Bundle und SJDON-Hilfsfunktionen aus dem Kurs</td></tr>
+        <tr><td><code>server/index.js</code></td><td>Express: liefert das Spiel aus und speichert den Spielstand (nur lokal)</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Komponenten</h3>
+    <p>Das Brett besteht aus drei React-Komponenten, geschrieben in SJDON statt JSX:</p>
+    <ul>
+      <li><code>App</code> gibt das Brett aus dem Model an <code>Board</code> weiter.</li>
+      <li><code>Board</code> macht aus den sechs Reihen mit <code>[].concat(...board)</code> eine flache Liste von 42 Feldern, Reihe für Reihe, und erzeugt daraus je ein <code>Field</code>.</li>
+      <li><code>Field</code> zeichnet ein Quadrat, bei <code>"r"</code> oder <code>"b"</code> mit einem roten oder blauen Stein darin.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Entscheidungen</h2>
+    <dl>
+      <dt>Der Gewinner wird berechnet, nicht gespeichert</dt>
+      <dd>
+        Nach jedem Zug prüft <code>connect4Winner</code> das Brett. Ein geladenes Spiel wird
+        dadurch genau gleich beurteilt wie ein gespieltes. Nach einem Sieg oder bei vollem Brett
+        werden weitere Klicks ignoriert.
+      </dd>
+
+      <dt>Unveränderlicher Zustand für Undo</dt>
+      <dd>
+        Ein Zug überschreibt den Zustand nicht, sondern erzeugt mit <code>setInList</code> und
+        <code>setInObj</code> einen neuen. Unveränderte Reihen werden dabei geteilt, nicht kopiert.
+        Vor jeder Änderung kommt der alte Zustand in das Array <code>stateSeq</code>, Undo holt ihn
+        von dort zurück. Auch «Neues Spiel» und das Laden sind Änderungen – Undo bringt danach das
+        vorherige Spiel zurück.
+      </dd>
+
+      <dt>Ein Klick-Handler für das ganze Brett</dt>
+      <dd>
+        Statt jedem der 42 Felder einen eigenen Handler zu geben, fängt ein einziger Handler am
+        Container alle Klicks ab (Event Delegation). Der Container bleibt bestehen, während React
+        die Felder darin bei jeder Änderung anpasst. Die Spalte ergibt sich aus der Position des
+        Felds unter den 42 Feldern: <code>index % 7</code>. So braucht <code>Field</code> keine
+        Zusatzangaben und bleibt so einfach wie im Praktikum vorgegeben.
+      </dd>
+
+      <dt>Speichern im Browser, Server optional</dt>
+      <dd>
+        GitHub Pages liefert nur statische Dateien aus, dort läuft kein Server. Darum speichern
+        «Laden» und «Speichern» im LocalStorage des Browsers. Der REST-Service aus dem Praktikum
+        bleibt über eigene Buttons nutzbar, wenn das Spiel lokal über <code>server/</code> läuft.
+      </dd>
+
+      <dt>Kein Build-Schritt</dt>
+      <dd>
+        React und die SJDON-Hilfsfunktionen liegen als Dateien im Repo und werden mit
+        <code>&lt;script&gt;</code> geladen. SJDON ist reines JavaScript und braucht keinen
+        Compiler. Das Spiel läuft dadurch auf GitHub Pages und direkt von der Festplatte.
+      </dd>
+
+      <dt>CSS-Grid statt float</dt>
+      <dd>
+        Das Brett ist ein echtes Raster mit sieben Spalten (<code>repeat(7, 1fr)</code>),
+        <code>aspect-ratio: 1</code> hält die Felder quadratisch. Die Grösse hängt an einem
+        einzigen Wert und passt sich der Fensterbreite und -höhe an.
+      </dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Entwicklung</h2>
+    <p>Das Spiel ist über die Praktika gewachsen. Jeder Stand ist im Repo als Git-Tag gesichert.</p>
+    <table>
+      <thead>
+        <tr><th>Praktikum</th><th>Schritt</th><th>Tag</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Spielfeld-Grafik mit HTML und CSS</td><td>–</td></tr>
+        <tr><td>8</td><td>Spielfeld per DOM-Scripting aus einem Model erzeugt</td><td><code>praktikum-08</code></td></tr>
+        <tr><td>9</td><td>Spielen per Klick, Anzeige wer am Zug ist, «Neues Spiel»</td><td><code>praktikum-09</code></td></tr>
+        <tr><td>10</td><td>Spielstand auf dem Server, Spiel-Ende erkennen</td><td><code>praktikum-10</code></td></tr>
+        <tr><td>11</td><td>Spielfeld mit eigener <code>renderSJDON</code>, Speichern im Browser</td><td><code>praktikum-11</code></td></tr>
+        <tr><td>12</td><td>React-Komponenten in SJDON, unveränderlicher Zustand, Undo</td><td><code>praktikum-12</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Lokal starten</h2>
+    <p>Ohne Server: <code>index.html</code> im Browser öffnen. Mit Server, für die Server-Buttons:</p>
+<pre><code>cd server
+npm install
+npm start</code></pre>
+    <p>
+      Dann <code>http://localhost:3000/</code> öffnen. Seite und REST-API kommen vom selben
+      Server, darum blockiert die Same-Origin-Policy nichts. Der Server hält den Spielstand nur
+      im Arbeitsspeicher, nach einem Neustart ist er leer.
+    </p>
+  </section>
+
+  <section>
+    <h2>Grenzen</h2>
+    <ul>
+      <li>Beide Personen spielen am selben Gerät, es gibt kein Spiel über das Netz.</li>
+      <li>Der Verlauf für Undo lebt nur im Arbeitsspeicher und geht beim Neuladen der Seite verloren; gespeichert wird nur der aktuelle Stand.</li>
+      <li>React wird als Development-Build ohne Build-Schritt geladen – für ein Übungsprojekt passend, für ein produktives Spiel zu gross und zu langsam.</li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

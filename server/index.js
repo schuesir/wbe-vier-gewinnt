@@ -35,6 +35,8 @@ function guidGenerator() {
 
 //  Static game files
 app.get("/", (req, res) => res.sendFile(path.join(ROOT, "index.html")))
+app.get("/index.html", (req, res) => res.sendFile(path.join(ROOT, "index.html")))
+app.get("/dokumentation.html", (req, res) => res.sendFile(path.join(ROOT, "dokumentation.html")))
 app.use("/scripts", express.static(path.join(ROOT, "scripts")))
 app.use("/styles", express.static(path.join(ROOT, "styles")))
 app.use("/lib", express.static(path.join(ROOT, "lib")))

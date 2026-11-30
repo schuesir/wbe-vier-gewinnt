@@ -4,10 +4,11 @@
 
 /* The board is 7:6, so its height is width * 6/7. The second limit keeps the
    bottom row on screen in a landscape window - that is where the pieces land.
-   12rem leaves room for the heading, the controls and the message below. */
+   14rem leaves room for the heading, the controls, the message and the
+   documentation link below. */
 .board,
 .controls {
-  width: min(84vw, (100vh - 12rem) * 7 / 6);
+  width: min(84vw, (100vh - 14rem) * 7 / 6);
   margin: auto;
 }
 
@@ -42,6 +43,11 @@
   text-align: center;
   min-height: 1.5em;
   margin: 0.5rem 0 0;
+}
+
+.doc-link {
+  text-align: center;
+  margin: 0.25rem 0 0;
 }
 
 .status .r {
