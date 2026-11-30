@@ -1,5 +1,5 @@
-// Connect Four - practical 11: board rendered with renderSJDON, game state
-// saved in the browser (localStorage) or on the server.
+// Connect Four - practical 12: board as React components written in SJDON,
+// immutable game state with undo, saved in the browser or on the server.
 
 const ROWS = 6
 const COLS = 7
@@ -13,8 +13,12 @@ const SERVICE = "api/data/c4state?api-key=c4game"
 const STORAGE_KEY = "c4state"
 
 // Model: six rows of seven cells ("" empty, "r" red, "b" blue) and the
-// colour whose turn it is. Set by newGame() or one of the load functions.
+// colour whose turn it is. Never changed in place - every move creates a new
+// state object, so the old states can be kept for undo.
 let state
+
+// All earlier states, the latest at the end. Undo takes them back one by one.
+let stateSeq = []
 
 function emptyBoard() {
   return Array(ROWS).fill("").map(() => Array(COLS).fill(""))
@@ -34,6 +38,27 @@ function gameOver() {
   return winner() !== undefined || boardFull()
 }
 
+// Components in SJDON. sjdon() turns the returned array into React elements.
+
+// One square with a red or blue piece, or empty.
+const Field = sjdon(({ type }) => {
+  if (type === "") return ["div", { className: "field" }]
+  const colour = type === "r" ? "red" : "blue"
+  return ["div", { className: "field" }, ["div", { className: `piece ${colour}` }]]
+})
+
+// The board: all rows flattened into one list of 42 fields, row by row.
+const Board = sjdon(({ board, over }) => {
+  const flatBoard = [].concat(...board)
+  const fields = flatBoard.map(type => [Field, { type }])
+  return ["div", { className: over ? "board over" : "board" }, ...fields]
+})
+
+const App = sjdon(() => [Board, { board: state.board, over: gameOver() }])
+
+const appRoot = document.querySelector(".app")
+const root = createRoot(appRoot)
+
 // Creates a DOM element with attributes and children (strings become text nodes).
 function elt(type, attrs, ...children) {
   const node = document.createElement(type)
@@ -45,25 +70,6 @@ function elt(type, attrs, ...children) {
     else node.appendChild(document.createTextNode(child))
   }
   return node
-}
-
-// SJDON for one field: the square, with a piece inside unless it is empty.
-// Every field knows its column, so a click only has to read it back.
-function fieldSJDON(cell, col) {
-  const field = ["div", { class: "field", "data-col": col }]
-  if (cell === "r") field.push(["div", { class: "piece red" }])
-  if (cell === "b") field.push(["div", { class: "piece blue" }])
-  return field
-}
-
-// View: renders the whole board from the model with renderSJDON.
-function showBoard() {
-  const board = document.querySelector(".board")
-  board.replaceChildren()
-  board.classList.toggle("over", gameOver())
-  for (const row of state.board) {
-    row.forEach((cell, col) => renderSJDON(fieldSJDON(cell, col), board))
-  }
 }
 
 // View: whose turn it is, or how the game ended.
@@ -87,9 +93,19 @@ function showMessage(text) {
   document.querySelector(".message").textContent = text
 }
 
-function render() {
-  showBoard()
+// Redraws the board (React) and the controls from the model.
+function update() {
+  root.render(React.createElement(App))
   showStatus()
+  document.querySelector(".undo").disabled = stateSeq.length === 0
+}
+
+// Every change of the state goes through here: the old state is kept for
+// undo, then replaced by the new one.
+function changeState(newState) {
+  stateSeq.push(state)
+  state = newState
+  update()
 }
 
 // Places the current colour in the lowest free cell of the column and passes
@@ -98,18 +114,27 @@ function dropPiece(col) {
   if (gameOver()) return
   for (let row = ROWS - 1; row >= 0; row--) {
     if (state.board[row][col] === "") {
-      state.board[row][col] = state.current
-      state.current = state.current === "r" ? "b" : "r"
-      render()
+      const newRow = setInList(state.board[row], col, state.current)
+      const newBoard = setInList(state.board, row, newRow)
+      const next = state.current === "r" ? "b" : "r"
+      changeState(setInObj(setInObj(state, "board", newBoard), "current", next))
       return
     }
   }
 }
 
-function newGame() {
-  state = { board: emptyBoard(), current: "r" }
+// Goes back one step: the last saved state becomes the current one again.
+function undo() {
+  if (stateSeq.length === 0) return
+  state = stateSeq.pop()
   showMessage("")
-  render()
+  update()
+}
+
+// A new game is a change of state as well, so undo can bring the old one back.
+function newGame() {
+  changeState({ board: emptyBoard(), current: "r" })
+  showMessage("")
 }
 
 // A saved game must have a 6 x 7 board and a valid colour to move.
@@ -120,11 +145,10 @@ function isValidState(data) {
     (data.current === "r" || data.current === "b")
 }
 
-// Takes over a loaded state and redraws the board.
+// Takes over a loaded state (undo returns to the game before loading).
 function useLoadedState(data, text) {
   if (!isValidState(data)) throw new Error("kein gültiger Spielstand")
-  state = data
-  render()
+  changeState({ board: data.board, current: data.current })
   showMessage(text)
 }
 
@@ -185,19 +209,25 @@ function checkServer() {
     })
 }
 
-// Event delegation: one handler on the board instead of one per field. The
-// fields are recreated on every render, the board itself stays. A click on a
-// piece bubbles up as well, closest() finds the field around it.
-document.querySelector(".board").addEventListener("click", event => {
+// Event delegation: one handler on the container React renders into. The
+// fields carry no column, so it follows from the position among the 42
+// fields, which are laid out row by row. A click on a piece bubbles up as
+// well, closest() finds the field around it.
+appRoot.addEventListener("click", event => {
   const field = event.target.closest(".field")
-  if (field) dropPiece(Number(field.dataset.col))
+  if (!field) return
+  const index = [...field.parentNode.children].indexOf(field)
+  dropPiece(index % COLS)
 })
 
 document.querySelector(".new-game").addEventListener("click", newGame)
+document.querySelector(".undo").addEventListener("click", undo)
 document.querySelector(".load").addEventListener("click", loadLocal)
 document.querySelector(".save").addEventListener("click", saveLocal)
 document.querySelector(".load-server").addEventListener("click", loadServer)
 document.querySelector(".save-server").addEventListener("click", saveServer)
 
-newGame()
+// The first game is the starting point - nothing to undo yet.
+state = { board: emptyBoard(), current: "r" }
+update()
 checkServer()

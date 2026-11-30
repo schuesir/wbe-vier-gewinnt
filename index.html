@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vier gewinnt</title>
   <link rel="stylesheet" href="styles/screen.css">
+  <!-- local React bundle from the course and the SJDON helpers: no build step -->
+  <script src="lib/react-demo.js"></script>
+  <script src="lib/sjdon.js"></script>
 </head>
 <body>
 
@@ -14,6 +17,7 @@
     <p class="status"></p>
     <div class="buttons">
       <button class="new-game">Neues Spiel</button>
+      <button class="undo" disabled>Undo</button>
       <button class="load">Laden</button>
       <button class="save">Speichern</button>
       <button class="server load-server" disabled>Laden vom Server</button>
@@ -21,12 +25,13 @@
     </div>
   </div>
 
-  <div class="board"></div>
+  <!-- React renders the Board component into this container -->
+  <div class="app"></div>
 
   <p class="message"></p>
 
   <script src="scripts/winner.js"></script>
-  <script src="scripts/render.js"></script>
+  <script src="scripts/immutable.js"></script>
   <script src="scripts/game.js"></script>
 </body>
 </html>

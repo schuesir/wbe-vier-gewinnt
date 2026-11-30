@@ -37,6 +37,7 @@ function guidGenerator() {
 app.get("/", (req, res) => res.sendFile(path.join(ROOT, "index.html")))
 app.use("/scripts", express.static(path.join(ROOT, "scripts")))
 app.use("/styles", express.static(path.join(ROOT, "styles")))
+app.use("/lib", express.static(path.join(ROOT, "lib")))
 
 //  Check the API key
 //
