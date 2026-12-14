@@ -1,12 +1,17 @@
 # Vier gewinnt
 
-Miniprojekt im Modul **Web-Entwicklung** (IT.WBE, ZHAW, HS 2026): Vier gewinnt für zwei
-Personen im Browser, mit React-Komponenten in SJDON, Undo und Speichern im Browser oder auf
-einem Server. **Bewertet** als eines von vier Leistungsnachweisen der Semesternote (25 %).
+Miniprojekt im Modul **Web-Entwicklung** (WBE), ZHAW, HS 2026, Klasse bamc_tbZH:
+Vier gewinnt für zwei Personen im Browser, mit React-Komponenten in SJDON, State Hooks,
+mehrfachem Undo und Speichern im Browser oder auf einem Server.
 
-**Die Dokumentation steht in [`dokumentation.html`](dokumentation.html)** — Bedienung, Aufbau,
-Entscheidungen, Entwicklung über die Praktika, Starten und Grenzen. Sie wird zusammen mit dem
-Spiel über GitHub Pages ausgeliefert.
+| | |
+|---|---|
+| **Team** | Sirius Schürmann (schuesir) |
+| **Spiel (GitHub Pages)** | <https://schuesir.github.io/wbe-vier-gewinnt/> |
+| **Dokumentation** | [`dokumentation.html`](dokumentation.html) — auf Pages: <https://schuesir.github.io/wbe-vier-gewinnt/dokumentation.html> |
+| **Git-Repository** | <https://github.com/schuesir/wbe-vier-gewinnt> |
+
+![Spielfeld nach einem Sieg von Rot](images/screenshot.jpg)
 
 ## Starten
 
@@ -18,18 +23,5 @@ npm install
 npm start
 ```
 
-Dann <http://localhost:3000/> öffnen.
-
-Der Stand der einzelnen Praktika ist als Tag gesichert (`praktikum-08` … `praktikum-12`).
-
-## Team
-
-> ❓ Zweierteam ist erlaubt, Partner noch offen.
-
-## Abgabe
-
-Gegen Semesterende: **über GitHub Pages veröffentlicht, plus eine kurze Dokumentation.**
-
-> ❓ **Noch zu klären: ob Pages auf `github.zhaw.ch` oder auf `github.com` erwartet wird.**
-> Eine ZHAW-interne Seite ist von aussen nicht erreichbar. Bis dahin liegt das Repo privat
-> auf `github.com`, Pages ist noch nicht eingerichtet.
+Dann <http://localhost:3000/> öffnen. Der Stand der einzelnen Praktika ist als Tag gesichert
+(`praktikum-08` … `praktikum-13`).

@@ -40,6 +40,7 @@ app.get("/dokumentation.html", (req, res) => res.sendFile(path.join(ROOT, "dokum
 app.use("/scripts", express.static(path.join(ROOT, "scripts")))
 app.use("/styles", express.static(path.join(ROOT, "styles")))
 app.use("/lib", express.static(path.join(ROOT, "lib")))
+app.use("/images", express.static(path.join(ROOT, "images")))
 
 //  Check the API key
 //

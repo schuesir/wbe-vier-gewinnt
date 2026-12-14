@@ -10,158 +10,64 @@
 <main>
 
   <header>
-    <p class="eyebrow">Miniprojekt · Web-Entwicklung (IT.WBE) · ZHAW · HS 2026</p>
-    <h1>Vier gewinnt – Dokumentation</h1>
-    <p class="meta">Sirius Schürmann (schuesir) · Stand 30.11.2026 · <a href="index.html">Zum Spiel</a></p>
+    <p class="eyebrow">Miniprojekt · Web-Entwicklung (WBE) · ZHAW · HS 2026 · Klasse bamc_tbZH</p>
+    <h1>Vier gewinnt</h1>
+    <dl class="facts">
+      <dt>Team</dt><dd>Sirius Schürmann (schuesir)</dd>
+      <dt>Spiel</dt><dd><a href="https://schuesir.github.io/wbe-vier-gewinnt/">schuesir.github.io/wbe-vier-gewinnt</a></dd>
+      <dt>Repository</dt><dd><a href="https://github.com/schuesir/wbe-vier-gewinnt">github.com/schuesir/wbe-vier-gewinnt</a></dd>
+    </dl>
   </header>
 
-  <section>
-    <h2>Das Spiel</h2>
-    <p>
-      Zwei Personen spielen abwechselnd an einem Gerät, Rot beginnt. Ein Klick auf eine Spalte
-      lässt den Stein ins unterste freie Feld fallen. Wer zuerst vier Steine waagrecht, senkrecht
-      oder diagonal in eine Reihe bringt, gewinnt. Ist das Brett voll, endet das Spiel unentschieden.
-    </p>
+  <div class="intro">
+    <img src="images/screenshot.jpg" alt="Spielfeld nach einem Sieg von Rot mit vier Steinen in der Diagonale">
 
-    <table>
-      <thead>
-        <tr><th>Button</th><th>Was er macht</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Neues Spiel</td><td>leeres Brett, Rot ist am Zug</td></tr>
-        <tr><td>Undo</td><td>nimmt den letzten Schritt zurück, beliebig oft bis zum Anfang</td></tr>
-        <tr><td>Laden / Speichern</td><td>Spielstand im Browser (LocalStorage), funktioniert ohne Server</td></tr>
-        <tr><td>Laden vom Server / Speichern auf Server</td><td>Spielstand über den REST-Service; deaktiviert, wenn kein Server antwortet (z.&nbsp;B. auf GitHub Pages)</td></tr>
-      </tbody>
-    </table>
-  </section>
+    <section>
+      <h2>Funktionen</h2>
+      <ul>
+        <li><strong>Spielen per Klick</strong> auf eine Spalte: der Stein fällt ins unterste freie Feld, eine volle Spalte ignoriert den Klick. Rot beginnt, die Farben wechseln sich ab.</li>
+        <li><strong>Gewinn-Erkennung</strong> waagrecht, senkrecht und in beiden Diagonalen, dazu Unentschieden bei vollem Brett. Danach sind weitere Züge gesperrt.</li>
+        <li><strong>Mehrfaches Undo</strong> bis zum leeren Brett – auch «Neues Spiel» und Laden lassen sich zurücknehmen.</li>
+        <li><strong>Speichern und Laden im Browser</strong> (LocalStorage), funktioniert auch auf GitHub Pages.</li>
+        <li><strong>Speichern und Laden auf dem Server</strong> über den REST-Service in <code>server/</code>. Die Buttons sind deaktiviert, wenn kein Server antwortet.</li>
+      </ul>
+    </section>
+  </div>
 
   <section>
-    <h2>Aufbau</h2>
-    <p>
-      Das Spiel trennt <strong>Model</strong> und <strong>View</strong>. Das Model ist ein
-      einziges Objekt <code>state</code> mit dem Brett (6 Reihen × 7 Felder, je
-      <code>""</code>, <code>"r"</code> oder <code>"b"</code>) und der Farbe, die am Zug ist.
-      Die View wird bei jeder Änderung aus dem Model abgeleitet: React rendert die Komponenten
-      neu und passt das DOM daran an.
-    </p>
-
-<pre><code>{ board: [["", "", …], …, ["r", "b", …]], current: "r" }</code></pre>
-
-    <table>
-      <thead>
-        <tr><th>Datei</th><th>Inhalt</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><code>index.html</code></td><td>Zug-Anzeige, Buttons und der Container, in den React das Brett zeichnet</td></tr>
-        <tr><td><code>scripts/game.js</code></td><td>Model, Komponenten, Klick-Behandlung, Undo, Laden und Speichern</td></tr>
-        <tr><td><code>scripts/winner.js</code></td><td><code>connect4Winner(el, board)</code> – prüft, ob eine Farbe vier in einer Reihe hat</td></tr>
-        <tr><td><code>scripts/immutable.js</code></td><td><code>setInList</code>, <code>setInObj</code> – ändern, ohne das Original zu verändern</td></tr>
-        <tr><td><code>styles/screen.css</code></td><td>Layout: Brett als CSS-Grid, Felder quadratisch, Grösse am Fenster</td></tr>
-        <tr><td><code>lib/</code></td><td>React-Bundle und SJDON-Hilfsfunktionen aus dem Kurs</td></tr>
-        <tr><td><code>server/index.js</code></td><td>Express: liefert das Spiel aus und speichert den Spielstand (nur lokal)</td></tr>
-      </tbody>
-    </table>
-
-    <h3>Komponenten</h3>
-    <p>Das Brett besteht aus drei React-Komponenten, geschrieben in SJDON statt JSX:</p>
+    <h2>Umsetzung</h2>
     <ul>
-      <li><code>App</code> gibt das Brett aus dem Model an <code>Board</code> weiter.</li>
-      <li><code>Board</code> macht aus den sechs Reihen mit <code>[].concat(...board)</code> eine flache Liste von 42 Feldern, Reihe für Reihe, und erzeugt daraus je ein <code>Field</code>.</li>
-      <li><code>Field</code> zeichnet ein Quadrat, bei <code>"r"</code> oder <code>"b"</code> mit einem roten oder blauen Stein darin.</li>
+      <li><strong>Komponenten</strong> (React, geschrieben in SJDON): <code>App</code> ist die Container-Komponente und hält
+        Spielzustand, Undo-Verlauf und alle Event Handler in <strong>State Hooks</strong> (<code>useState</code>,
+        <code>useEffect</code> für die Server-Prüfung). <code>Status</code>, <code>Board</code> und <code>Field</code>
+        zeigen nur an, was sie als Props erhalten.</li>
+      <li><strong>Zustand</strong> <code>{ board, current }</code>: 6 × 7 Felder mit <code>""</code>, <code>"r"</code> oder
+        <code>"b"</code>. Er wird nie verändert – ein Zug erzeugt mit <code>setInList</code>/<code>setInObj</code> einen
+        neuen, unveränderte Reihen werden geteilt. Undo nimmt einfach den letzten Eintrag aus <code>stateSeq</code>.</li>
+      <li><strong>Spielregeln als reine Funktionen</strong> ausserhalb der Komponenten (<code>move</code>,
+        <code>winner</code>, <code>gameOver</code>). Der Gewinner wird aus dem Brett berechnet
+        (<code>connect4Winner</code>), nicht gespeichert – ein geladenes Spiel wird so gleich beurteilt wie ein gespieltes.</li>
+      <li><strong>Kein Build-Schritt:</strong> React und SJDON liegen in <code>lib/</code> und werden per
+        <code>&lt;script&gt;</code> geladen. Das Spiel läuft auf GitHub Pages und direkt von der Festplatte.</li>
+      <li><strong>Gestaltung:</strong> Brett als CSS-Grid (<code>repeat(7, 1fr)</code>), Felder quadratisch über
+        <code>aspect-ratio</code>, Grösse passt sich Fensterbreite und -höhe an.</li>
     </ul>
   </section>
 
-  <section>
-    <h2>Entscheidungen</h2>
-    <dl>
-      <dt>Der Gewinner wird berechnet, nicht gespeichert</dt>
-      <dd>
-        Nach jedem Zug prüft <code>connect4Winner</code> das Brett. Ein geladenes Spiel wird
-        dadurch genau gleich beurteilt wie ein gespieltes. Nach einem Sieg oder bei vollem Brett
-        werden weitere Klicks ignoriert.
-      </dd>
-
-      <dt>Unveränderlicher Zustand für Undo</dt>
-      <dd>
-        Ein Zug überschreibt den Zustand nicht, sondern erzeugt mit <code>setInList</code> und
-        <code>setInObj</code> einen neuen. Unveränderte Reihen werden dabei geteilt, nicht kopiert.
-        Vor jeder Änderung kommt der alte Zustand in das Array <code>stateSeq</code>, Undo holt ihn
-        von dort zurück. Auch «Neues Spiel» und das Laden sind Änderungen – Undo bringt danach das
-        vorherige Spiel zurück.
-      </dd>
-
-      <dt>Ein Klick-Handler für das ganze Brett</dt>
-      <dd>
-        Statt jedem der 42 Felder einen eigenen Handler zu geben, fängt ein einziger Handler am
-        Container alle Klicks ab (Event Delegation). Der Container bleibt bestehen, während React
-        die Felder darin bei jeder Änderung anpasst. Die Spalte ergibt sich aus der Position des
-        Felds unter den 42 Feldern: <code>index % 7</code>. So braucht <code>Field</code> keine
-        Zusatzangaben und bleibt so einfach wie im Praktikum vorgegeben.
-      </dd>
-
-      <dt>Speichern im Browser, Server optional</dt>
-      <dd>
-        GitHub Pages liefert nur statische Dateien aus, dort läuft kein Server. Darum speichern
-        «Laden» und «Speichern» im LocalStorage des Browsers. Der REST-Service aus dem Praktikum
-        bleibt über eigene Buttons nutzbar, wenn das Spiel lokal über <code>server/</code> läuft.
-      </dd>
-
-      <dt>Kein Build-Schritt</dt>
-      <dd>
-        React und die SJDON-Hilfsfunktionen liegen als Dateien im Repo und werden mit
-        <code>&lt;script&gt;</code> geladen. SJDON ist reines JavaScript und braucht keinen
-        Compiler. Das Spiel läuft dadurch auf GitHub Pages und direkt von der Festplatte.
-      </dd>
-
-      <dt>CSS-Grid statt float</dt>
-      <dd>
-        Das Brett ist ein echtes Raster mit sieben Spalten (<code>repeat(7, 1fr)</code>),
-        <code>aspect-ratio: 1</code> hält die Felder quadratisch. Die Grösse hängt an einem
-        einzigen Wert und passt sich der Fensterbreite und -höhe an.
-      </dd>
-    </dl>
+  <section class="two">
+    <div>
+      <h2>Lokal mit Server</h2>
+      <p><code>cd server</code> · <code>npm install</code> · <code>npm start</code>, dann
+        <code>http://localhost:3000/</code>. Seite und API kommen vom selben Server, darum gibt es keine CORS-Probleme.</p>
+    </div>
+    <div>
+      <h2>Entwicklung</h2>
+      <p>Jeder Praktikumsstand ist als Git-Tag gesichert: <code>praktikum-08</code> (DOM) bis
+        <code>praktikum-13</code> (State Hooks).</p>
+    </div>
   </section>
 
-  <section>
-    <h2>Entwicklung</h2>
-    <p>Das Spiel ist über die Praktika gewachsen. Jeder Stand ist im Repo als Git-Tag gesichert.</p>
-    <table>
-      <thead>
-        <tr><th>Praktikum</th><th>Schritt</th><th>Tag</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>1</td><td>Spielfeld-Grafik mit HTML und CSS</td><td>–</td></tr>
-        <tr><td>8</td><td>Spielfeld per DOM-Scripting aus einem Model erzeugt</td><td><code>praktikum-08</code></td></tr>
-        <tr><td>9</td><td>Spielen per Klick, Anzeige wer am Zug ist, «Neues Spiel»</td><td><code>praktikum-09</code></td></tr>
-        <tr><td>10</td><td>Spielstand auf dem Server, Spiel-Ende erkennen</td><td><code>praktikum-10</code></td></tr>
-        <tr><td>11</td><td>Spielfeld mit eigener <code>renderSJDON</code>, Speichern im Browser</td><td><code>praktikum-11</code></td></tr>
-        <tr><td>12</td><td>React-Komponenten in SJDON, unveränderlicher Zustand, Undo</td><td><code>praktikum-12</code></td></tr>
-      </tbody>
-    </table>
-  </section>
-
-  <section>
-    <h2>Lokal starten</h2>
-    <p>Ohne Server: <code>index.html</code> im Browser öffnen. Mit Server, für die Server-Buttons:</p>
-<pre><code>cd server
-npm install
-npm start</code></pre>
-    <p>
-      Dann <code>http://localhost:3000/</code> öffnen. Seite und REST-API kommen vom selben
-      Server, darum blockiert die Same-Origin-Policy nichts. Der Server hält den Spielstand nur
-      im Arbeitsspeicher, nach einem Neustart ist er leer.
-    </p>
-  </section>
-
-  <section>
-    <h2>Grenzen</h2>
-    <ul>
-      <li>Beide Personen spielen am selben Gerät, es gibt kein Spiel über das Netz.</li>
-      <li>Der Verlauf für Undo lebt nur im Arbeitsspeicher und geht beim Neuladen der Seite verloren; gespeichert wird nur der aktuelle Stand.</li>
-      <li>React wird als Development-Build ohne Build-Schritt geladen – für ein Übungsprojekt passend, für ein produktives Spiel zu gross und zu langsam.</li>
-    </ul>
-  </section>
+  <p class="back"><a href="index.html">← Zum Spiel</a></p>
 
 </main>
 </body>
